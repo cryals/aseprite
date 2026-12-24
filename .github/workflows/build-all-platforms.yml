@@ -1,6 +1,8 @@
 name: Build Aseprite (All Platforms)
 
 on:
+  schedule:
+    - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
       aseprite_version:
@@ -15,26 +17,62 @@ jobs:
     outputs:
       version: ${{ steps.get-version.outputs.version }}
       download_url: ${{ steps.get-version.outputs.download_url }}
+      should_build: ${{ steps.get-version.outputs.should_build }}
+    permissions:
+      contents: read
     steps:
       - name: Get Aseprite Version
         id: get-version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_VERSION: ${{ inputs.aseprite_version }}
         run: |
-          if [[ -n "${{ github.event.inputs.aseprite_version }}" ]]; then
-            VERSION="${{ github.event.inputs.aseprite_version }}"
+          if [[ -n "$REQUESTED_VERSION" ]]; then
+            VERSION="$REQUESTED_VERSION"
+            SHOULD_BUILD=true
             echo "Using specified version: $VERSION"
           else
             echo "Fetching latest release..."
-            RELEASE_JSON=$(curl -s https://api.github.com/repos/aseprite/aseprite/releases/latest)
-            VERSION=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
+            RELEASE_JSON=$(curl --fail --silent --show-error https://api.github.com/repos/aseprite/aseprite/releases/latest)
+            VERSION=$(jq -er '.tag_name | select(type == "string" and length > 0)' <<< "$RELEASE_JSON")
             echo "Latest version: $VERSION"
+          fi
+
+          if [[ ! "$VERSION" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "Invalid Aseprite version tag: $VERSION" >&2
+            exit 1
+          fi
+
+          if [[ -z "$REQUESTED_VERSION" ]]; then
+            if [[ "${{ github.event_name }}" == "schedule" ]]; then
+              HTTP_STATUS=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+                --header "Authorization: Bearer $GH_TOKEN" \
+                --header "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${VERSION}")
+
+              if [[ "$HTTP_STATUS" == "200" ]]; then
+                SHOULD_BUILD=false
+                echo "Version $VERSION is already released here; skipping build."
+              elif [[ "$HTTP_STATUS" == "404" ]]; then
+                SHOULD_BUILD=true
+                echo "Version $VERSION has not been released here; starting build."
+              else
+                echo "Unexpected response checking this repository's release: HTTP $HTTP_STATUS" >&2
+                exit 1
+              fi
+            else
+              SHOULD_BUILD=true
+            fi
           fi
           
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "download_url=https://github.com/aseprite/aseprite/archive/refs/tags/${VERSION}.zip" >> $GITHUB_OUTPUT
+          echo "should_build=$SHOULD_BUILD" >> $GITHUB_OUTPUT
 
   build-windows:
     name: Build Windows
     needs: fetch-version
+    if: needs.fetch-version.outputs.should_build == 'true'
     runs-on: windows-latest
     permissions:
       contents: write
@@ -103,6 +141,7 @@ jobs:
   build-linux:
     name: Build Linux
     needs: fetch-version
+    if: needs.fetch-version.outputs.should_build == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -205,6 +244,7 @@ jobs:
   build-macos-arm64:
     name: Build macOS (Apple Silicon)
     needs: fetch-version
+    if: needs.fetch-version.outputs.should_build == 'true'
     runs-on: macos-latest
     permissions:
       contents: write
@@ -260,6 +300,7 @@ jobs:
   build-macos-x64:
     name: Build macOS (Intel)
     needs: fetch-version
+    if: needs.fetch-version.outputs.should_build == 'true'
     runs-on: macos-13
     permissions:
       contents: write
@@ -318,7 +359,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    if: success()
+    if: needs.fetch-version.outputs.should_build == 'true' && success()
     steps:
       - name: Download All Artifacts
         uses: actions/download-artifact@v4
