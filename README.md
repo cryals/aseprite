@@ -2,28 +2,26 @@
 
 ![Aseprite Builder](docs/assets/banner.svg)
 
-[![Windows](https://img.shields.io/badge/Windows-x64-0078D6?logo=windows&logoColor=white)](#windows)
-[![Linux](https://img.shields.io/badge/Linux-x64-FCC624?logo=linux&logoColor=black)](#linux)
-[![macOS](https://img.shields.io/badge/macOS-arm64%20%7C%20x64-000000?logo=apple&logoColor=white)](#macos)
-[![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-сборка%20в%20облаке-2088FF?logo=githubactions&logoColor=white)](.github/workflows/build-all-platforms.yml)
-[![Личное использование](https://img.shields.io/badge/использование-личное%20%2F%20приватное-orange)](#-правовая-информация-и-поддержка-авторов)
+[![Windows x64](docs/assets/badge-windows.svg)](#windows)
+[![Linux x64](docs/assets/badge-linux.svg)](#linux)
+[![GitHub Actions](docs/assets/badge-actions.svg)](.github/workflows/build-all-platforms.yml)
+[![Personal use](docs/assets/badge-personal.svg)](#-правовая-информация-и-поддержка-авторов)
 
-Этот проект даёт простой автоматизированный способ получить собственную копию **Aseprite**, собрав её напрямую из официального исходного кода для **Windows, Linux и macOS**.
+Этот проект даёт простой автоматизированный способ получить собственную копию **Aseprite**, собрав её напрямую из официального исходного кода для **Windows и Linux**.
 
-Aseprite распространяется как "source-available" программа. Это значит, что готовые версии платные, но авторы разрешают скомпилировать код самостоятельно для личного использования. Этот репозиторий берёт на себя всю рутину: сам настраивает окружение и создаёт готовые сборки для всех платформ.
+Aseprite распространяется как "source-available" программа. Это значит, что готовые версии платные, но авторы разрешают скомпилировать код самостоятельно для личного использования. Этот репозиторий берёт на себя всю рутину: сам настраивает окружение и создаёт готовые сборки.
 
 ---
 
 ## ✨ Возможности
 
-* **Поддержка нескольких платформ:** сборка для Windows, Linux (несколько дистрибутивов) и macOS (Intel и Apple Silicon)
+* **Windows и Linux:** сборки для Windows x64 и Linux x64
 * **Бесплатно и законно:** автоматически собирает вашу личную копию из официального кода
 * **Облачные сборки (GitHub Actions):** всё происходит на серверах GitHub, ничего устанавливать не нужно
-* **Локальные сборки:** скрипты для сборки на своей машине (batch для Windows, bash для Linux/macOS)
+* **Локальные сборки:** скрипты для сборки на своей машине (batch для Windows, bash для Linux)
 * **Несколько форматов результата:**
   - Windows: портативный ZIP
   - Linux: портативный TAR.GZ + пакет .deb
-  - macOS: ZIP (Apple Silicon и Intel)
 * **Автоматическое разрешение зависимостей:** нужные инструменты и библиотеки устанавливаются сами
 * **Динамическая оптимизация под железо:** используются доступные ядра CPU, чтобы собрать быстрее
 
@@ -33,16 +31,14 @@ Aseprite распространяется как "source-available" програ
 
 ### Способ 1: облачная сборка (рекомендуется, ничего не нужно устанавливать)
 
-#### Вариант A: сборка для всех платформ сразу
+#### Вариант A: сборка для Windows и Linux сразу
 1. Сделайте **форк** этого репозитория в свой аккаунт
 2. Откройте вкладку **Actions** в новом репозитории
-3. Нажмите **"Build Aseprite (All Platforms)"** в левом меню
+3. Нажмите **"Build Aseprite (Windows & Linux)"** в левом меню
 4. Нажмите кнопку **Run workflow** (по желанию укажите версию)
-5. **Подождите 60-90 минут.** Все платформы собираются параллельно. Когда сборка завершится, откройте раздел **Releases** и скачайте:
+5. **Подождите 40-70 минут.** Windows и Linux собираются параллельно. Когда сборка завершится, откройте раздел **Releases** и скачайте:
    - Windows: `Aseprite-*-Windows.zip`
    - Linux: `Aseprite-*-Linux.tar.gz` (портативная) или `Aseprite-*-Linux.deb` (пакет)
-   - macOS (Apple Silicon): `Aseprite-*-macOS-arm64.zip`
-   - macOS (Intel): `Aseprite-*-macOS-x64.zip`
 
 #### Вариант B: сборка одной платформы
 1. Сделайте форк репозитория
@@ -67,14 +63,6 @@ Aseprite распространяется как "source-available" програ
 3. Запустите его: `./aseprite_build.sh`
 4. Скрипт сам установит зависимости для вашего дистрибутива (Debian/Ubuntu, Fedora, Arch и другие)
 5. Результаты появятся в `workspace/output/`
-
-#### macOS
-1. Установите Xcode Command Line Tools: `xcode-select --install`
-2. Склонируйте репозиторий: `git clone <repo-url>`
-3. Сделайте скрипт исполняемым: `chmod +x aseprite_build.sh`
-4. Запустите его: `./aseprite_build.sh`
-5. При необходимости скрипт сам установит Ninja через Homebrew
-6. Результаты появятся в `workspace/output/`
 
 ### Как это работает
 
@@ -109,13 +97,6 @@ Aseprite распространяется как "source-available" програ
 - libgl1-mesa-dev, libfontconfig1-dev, libfreetype6-dev
 - libharfbuzz-dev, libpixman-1-dev, zlib1g-dev
 
-### macOS
-- Xcode Command Line Tools (или полный Xcode)
-- CMake 3.15+
-- Ninja 1.11+ (устанавливается через Homebrew)
-- Git 2.20+
-- Homebrew (необязательно, скрипт использует его для Ninja)
-
 ---
 
 ## 🔧 Скрипты сборки
@@ -135,16 +116,14 @@ Aseprite распространяется как "source-available" програ
 aseprite_build.bat
 ```
 
-### Linux/macOS (aseprite_build.sh)
+### Linux (aseprite_build.sh)
 Bash-скрипт, который:
-- Сам определяет ОС (Linux/macOS) и архитектуру
+- Определяет ОС и архитектуру
 - Устанавливает Ninja, если его нет
-- Автоматически ставит зависимости для нужной платформы
+- Автоматически ставит зависимости для нужного дистрибутива
 - Скачивает и компилирует Aseprite
-- Создаёт портативные архивы (TAR.GZ для Linux, ZIP для macOS)
-- Собирает пакет .deb на Linux (если доступен dpkg-deb)
-- Создаёт DMG на macOS (если доступен hdiutil)
-- Различает Apple Silicon и Intel Macs
+- Создаёт портативный архив TAR.GZ
+- Собирает пакет .deb (если доступен dpkg-deb)
 - Использует оптимальные бинарники Skia под архитектуру
 
 **Использование:**
@@ -177,14 +156,12 @@ chmod +x aseprite_build.sh
 - **Время:** ~40-50 минут
 - **Дополнительно:** ярлык для меню приложений
 
-### 3. `build-all-platforms.yml` - все платформы (рекомендуется)
-Параллельная матричная сборка:
+### 3. `build-all-platforms.yml` - Windows и Linux (рекомендуется)
+Параллельная сборка:
 - **build-windows:** портативный ZIP (~30-40 мин)
 - **build-linux:** TAR.GZ + .deb (~40-50 мин)
-- **build-macos-arm64:** ZIP для Apple Silicon (~40-50 мин)
-- **build-macos-x64:** ZIP для Intel Mac на macOS-13 (~40-50 мин)
 - **create-release:** создаёт GitHub Release со всеми артефактами
-- **Общее время:** ~50-90 минут для всех платформ
+- **Общее время:** ~40-70 минут
 - **Стоимость:** используются раннеры GitHub (бесплатный тариф)
 
 ---
@@ -212,15 +189,6 @@ Aseprite-vX.X.X-Linux.deb
 - TAR.GZ: распакуйте в любое место и запустите `./aseprite`
 - DEB: установите через `sudo dpkg -i Aseprite-*-Linux.deb`, затем запустите `aseprite`
 
-### macOS
-```
-Aseprite-vX.X.X-macOS-arm64.zip  (для M1/M2/M3)
-Aseprite-vX.X.X-macOS-x64.zip    (для Intel)
-  ├── Aseprite.app (полноценное приложение macOS)
-  └── aseprite.ini
-```
-Распакуйте и дважды кликните по `Aseprite.app` или перетащите его в Applications
-
 ---
 
 ## 📝 Последние улучшения (версия 2.0)
@@ -232,20 +200,14 @@ Aseprite-vX.X.X-macOS-x64.zip    (для Intel)
   - Создание портативного TAR.GZ и пакета .deb
   - Ярлык для меню приложений
 
-✅ **Полная поддержка macOS**
-  - Поддержка Intel (x64) и Apple Silicon (arm64)
-  - Автоопределение архитектуры
-  - Создание нативных .app бандлов
-  - Опциональное создание DMG
-
-✅ **Мультиплатформенный CI/CD**
-  - Один workflow для всех платформ
-  - Параллельная сборка (все 4 задачи идут одновременно)
+✅ **Облачный CI/CD для Windows и Linux**
+  - Один workflow для обеих платформ
+  - Параллельная сборка (задачи идут одновременно)
   - Автоматическое создание GitHub Release со всеми артефактами
   - Ввод версии для конкретных релизов
 
 ✅ **Лучшая локальная сборка**
-  - Единый bash-скрипт для Linux/macOS
+  - Bash-скрипт для Linux
   - Цветной вывод в консоль
   - Подробный отчёт о прогрессе
   - Автоопределение ядер CPU
@@ -254,7 +216,6 @@ Aseprite-vX.X.X-macOS-x64.zip    (для Intel)
 ✅ **Автоматизация зависимостей**
   - Windows: автоустановка через Chocolatey
   - Linux: определение пакетного менеджера и установка
-  - macOS: Homebrew для Ninja
   - Все скрипты проверяют наличие инструментов
 
 ### Предыдущие улучшения (версия 1.0)
@@ -292,17 +253,6 @@ Aseprite-vX.X.X-macOS-x64.zip    (для Intel)
 - **Сборка падает на Wayland**
   - С некоторыми библиотеками X11 могут быть проблемы; для headless-режима попробуйте Xvfb
 
-### macOS
-- **"Ninja not found"**
-  - Решение: сначала установите Homebrew или выполните `brew install ninja` вручную
-
-- **"Skia not found" после скачивания**
-  - Проверьте интернет-соединение; попробуйте скачать вручную
-
-- **Сборка Apple Silicon на Intel Mac**
-  - Не сработает; используйте сборку для Intel
-  - Либо кросс-компиляция с `-DCMAKE_OSX_ARCHITECTURES=arm64`
-
 ### Все платформы
 - **Таймаут GitHub Actions (6 часов)**
   - Очень тяжёлые оптимизированные сборки могут не уложиться
@@ -337,7 +287,7 @@ Aseprite-vX.X.X-macOS-x64.zip    (для Intel)
 
 ## 💡 Советы и лучшие практики
 
-1. **GitHub Actions:** используйте workflow "All Platforms" для удобства
+1. **GitHub Actions:** используйте workflow "Windows & Linux" для удобства
 2. **Большие сборки:** при медленном интернете собирайте локально с закешированной Skia
 3. **Контроль версий:** указывайте точные версии для воспроизводимых сборок
 4. **Место на диске:** очищайте `workspace/` после успешной сборки
